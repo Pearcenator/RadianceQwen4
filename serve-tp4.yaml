@@ -1,0 +1,28 @@
+server:
+  host: 0.0.0.0
+  port: 11437
+memory:
+  gpu-headroom-mib: 96
+models:
+  qwen4-35b-a3b:
+    model: /models/qwen4-35b-a3b-fp8x-i8-hc8m/qwen4-35b-a3b-fp8x-i8-hc8m.rad
+    tp: 4
+    max-num-seqs: 8
+    max-model-len: 524288
+    placement: all_vram
+    ngram-placement: ram   # auto put the 19 GiB table on every card and left the weights 4 GiB short
+    kv-cache-dtype: i8
+    prefix-cache-mib: 16384
+    host-pool-mib: 4096
+    max-num-batched-tokens: 4096   # qwen4exp refuses rows x context over 2^31 (QSA score plane); 4096 is the most at 524288
+    tp-wire: wht6
+    num-speculative-tokens: auto
+    prefix-resume: nearest
+    reasoning-effort: xhigh
+    chat-template-kwargs: {"preserve_thinking": true}
+    temp: 1.0
+    top-p: 0.95
+    top-k: 20
+    min-p: 0.0
+    presence-penalty: 0.0
+    repetition-penalty: 1.0

@@ -1,0 +1,27 @@
+# qwen4-35b-fp8x-i8-hc8m.recipe -- Qwen/Qwen4-35B-A3B-FP8 (rev 7e689cc8) for the qwen4exp plugin
+# (rad-convert --arch qwen4exp). Drafted 3 Dec 2026 by RadianceFlash for the operator-ordered
+# Qwen4 BetterBench + QualityBench run. It is production qwen4exp-w4nl64-i8-hc8m.recipe without
+# its calibrated steps. Radiance 2.4.0 refuses block FP8 at declare (arch/common/rad_linear.h
+# linear_retired: 'stored as block fp8, which this build does not serve'; first convert 8:22 p.m.),
+# so the routed experts are re-rounded from the release's FP8 to rotated int8 at a bf16 scale per
+# (row, 128 of K) -- q36-35b-a3b-iq8r's expert rule, same 512-wide expert -- served i8a8h against
+# the int8 trunk; the connections' mixers stay bf16 (no E4M3 hc_read kernel at lowrank 256); and
+# the FP8 n-gram table is kept as shipped. The protected-expert list, GPTQ and the
+# fixed PLE scale value are specific to Flash-Next and are left out. hc_up groups: lowrank 256 is two whole 128 groups here. Untested.
+blk.*.ffn_gate_up_exps.*.weight      rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+blk.*.ffn_down_exps.*.weight         rtn  codes=i8 group=128 scale=bf16 transform=fwht128 clamp=sym rule=search
+mtp.fc_hidden.weight                 rtn  codes=fp8_e4m3 group=128 scale=f32
+mtp.fc_embedding.weight              rtn  codes=fp8_e4m3 group=128 scale=f32
+blk.*.attn_qg.weight                 rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.attn_k.weight                  rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.attn_v.weight                  rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.attn_output.weight             rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.ssm_inz.weight                 rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.ssm_out.weight                 rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.ffn_gate_up_shexp.weight       rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+blk.*.ffn_down_shexp.weight          rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+output.weight                        rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
+# No n-gram rule: the release's table is already E4M3 shards under one weight_scale (0.005127), which the
+# plugin reads as shipped (rad_block_ple.h). A rule=search requantise of it ran the convert out of memory
+# twice on 3 Dec (24 GiB, then 160 GiB) and left weight_scale unread.
+mtp.draft_head.weight                rtn  codes=u2 zero=u8 group=128 scale=f16
