@@ -1,3 +1,8 @@
+> [!WARNING]
+> **Archived — Consolidated into [Pearcenator/RadianceTP4-Lab](https://github.com/Pearcenator/RadianceTP4-Lab)**
+>
+> This historical Radiance 2.4.0 Qwen4-35B-A3B conversion repo is superseded. Stock Radiance v2.11.0 now supports Qwen4-35B-A3B natively, and active 4× R9700 TP4 OpenCast configs (`configs/tp4-qwen4-35b-opencast.yaml`) live in **[Pearcenator/RadianceTP4-Lab](https://github.com/Pearcenator/RadianceTP4-Lab)**.
+
 # Qwen4-35B-A3B for Radiance (int8 experts, FP8 n-gram table)
 
 A [Radiance](https://codeberg.org/StillDeadcode/radiance) `.rad` container of [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) (revision `7e689cc8`), built so that **stock Radiance 2.4.0** serves it through the `qwen4exp` plugin on AMD cards. It is an unofficial community conversion, not a Qwen release.
